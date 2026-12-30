@@ -148,6 +148,49 @@ def normalize_bowling_stats(data):
 
     return normalized_data
 
+
+def calculate_batting_benchmarks(data):
+    total_runs = data["runs"].sum()
+    total_balls = data["balls_faced"].sum()
+    total_dismissals = data["dismissals"].sum()
+    total_innings = data["innings_played"].sum()
+    total_boundaries = data["boundaries"].sum()
+    total_dot_balls = data["dot_balls"].sum()
+
+    return {
+        "average": total_runs / total_dismissals if total_dismissals > 0 else np.nan,
+
+        "strike_rate": (total_runs / total_balls) * 100 if total_balls > 0 else np.nan,
+
+        "runs_per_innings": total_runs / total_innings if total_innings > 0 else np.nan,
+
+        "boundary_percent": (total_boundaries / total_balls) * 100 if total_balls > 0 else np.nan,
+
+        "dot_ball_percent": (total_dot_balls / total_balls) * 100 if total_balls > 0 else np.nan
+    }
+
+
+
+def calculate_bowling_benchmarks(data):
+    total_wickets = data["wickets"].sum()
+    total_balls = data["balls_bowled"].sum()
+    total_runs = data["runs_conceded"].sum()
+    total_matches = data["matches_played"].sum()
+    total_dot_balls = data["dot_balls"].sum()
+    total_boundaries = data["boundaries_conceded"].sum()
+
+    return {
+        "economy": (total_runs / total_balls) * 6 if total_balls > 0 else np.nan,
+
+        "wicket_rate": total_wickets / total_balls if total_balls > 0 else np.nan,
+
+        "wickets_per_match": total_wickets / total_matches if total_matches > 0 else np.nan,
+
+        "dot_ball_percent": (total_dot_balls / total_balls) * 100 if total_balls > 0 else np.nan,
+
+        "boundary_conceded_percent": (total_boundaries / total_balls) * 100 if total_balls > 0 else np.nan
+    }
+
 at_bat_thres = 250
 at_bowl_thres = 100
 
@@ -166,18 +209,25 @@ eligible_bowlers = alltime_bowling[alltime_bowling["balls_bowled"]>=at_bowl_thre
 recent_eligible_batters = recent_batting[recent_batting["balls_faced"]>=rt_bat_thres]
 recent_eligible_bowlers = recent_bowling[recent_bowling["balls_bowled"]>=rt_bowl_thres]
 
+
+alltime_batting_benchmarks = calculate_batting_benchmarks(eligible_batters)
+recent_batting_benchmarks = calculate_batting_benchmarks(recent_eligible_batters)
+alltime_bowling_benchmarks = calculate_bowling_benchmarks(eligible_bowlers)
+recent_bowling_benchmarks = calculate_bowling_benchmarks(recent_eligible_bowlers)
+
 normalized_alltime_batting = normalize_batting_stats(eligible_batters)
 normalized_recent_batting = normalize_batting_stats(recent_eligible_batters)
 normalized_alltime_bowling = normalize_bowling_stats(eligible_bowlers)
 normalized_recent_bowling = normalize_bowling_stats(recent_eligible_bowlers)
 
-print("All-time batters:", len(eligible_batters))
-print("All-time bowlers:", len(eligible_bowlers))
-print("Recent batters:", len(recent_eligible_batters))
-print("Recent bowlers:", len(recent_eligible_bowlers))
+print("All-time batting benchmarks:")
+print(alltime_batting_benchmarks)
 
-print("\nRecent batting NaN values:")
-print(normalized_recent_batting.filter(like="norm_").isna().sum())
+print("\nRecent batting benchmarks:")
+print(recent_batting_benchmarks)
 
-print("\nRecent bowling NaN values:")
-print(normalized_recent_bowling.filter(like="norm_").isna().sum())
+print("\nAll-time bowling benchmarks:")
+print(alltime_bowling_benchmarks)
+
+print("\nRecent bowling benchmarks:")
+print(recent_bowling_benchmarks)
