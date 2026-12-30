@@ -29,7 +29,7 @@ with col1:
         
         else:
             player_list1.insert(0, "Select a player..")
-            player_name1 = st.selectbox("Search Suggestions:", player_list1)
+            player_name1 = st.selectbox("Search Suggestions for Player 1", player_list1)
 
         if ((player_name1!="Select a player..")and(player_name1!=None)):
 
@@ -50,7 +50,7 @@ with col2:
         
         else:
             player_list2.insert(0, "Select a player..")
-            player_name2 = st.selectbox("Search Suggestions:", player_list2)
+            player_name2 = st.selectbox("Search Suggestions for Player 2:", player_list2)
 
         if ((player_name2!="Select a player..")and(player_name2!=None)):
 

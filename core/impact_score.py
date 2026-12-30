@@ -1,13 +1,185 @@
 import pandas as pd
+import numpy as np
 from processing.data_loader import load_data
 
 matches, deliveries = load_data()
 
-legal_bf = deliveries[deliveries["isWide"].isna()]
-balls_faced = legal_bf.groupby("batsman").size()
-maximum_bf = balls_faced.max()
+max_year = deliveries["date"].dt.year.max()
+recent_years = [max_year, max_year - 1, max_year - 2]
+
+recent_deliveries = deliveries[
+    deliveries["date"].dt.year.isin(recent_years)
+]
+
+def aggregate_batting_stats(data):
+    runs =  data.groupby("batsman")["batsman_runs"].sum()
+    legal_bf = data[data["isWide"].isna()]
+    balls_faced = legal_bf.groupby("batsman").size()
+
+    dismissal_data = data[(data["player_dismissed"].notna()) &(~data["dismissal_kind"].isin(["retired hurt"]))]
+
+    dismissals = dismissal_data.groupby("player_dismissed").size()
+
+    boundary_data = data[data["batsman_runs"].isin([4, 6])]
+    
+    boundaries = boundary_data.groupby("batsman").size()
+
+    innings_played = data.groupby("batsman")["matchId"].nunique()
+
+    dot_data = legal_bf[legal_bf["batsman_runs"] == 0]
+    dot_balls = dot_data.groupby("batsman").size()
+    
+    batting_stats = pd.DataFrame({
+    "runs": runs,
+    "balls_faced": balls_faced,
+    "dismissals": dismissals,
+    "boundaries": boundaries,
+    "innings_played": innings_played,
+    "dot_balls": dot_balls
+    }).fillna(0)
+
+    batting_stats["average"] = (batting_stats["runs"]/batting_stats["dismissals"].replace(0, np.nan))
+
+    batting_stats["strike_rate"] = (batting_stats["runs"] /batting_stats["balls_faced"].replace(0, np.nan)) * 100
+
+    batting_stats["boundary_percent"] = (batting_stats["boundaries"]/batting_stats["balls_faced"].replace(0, np.nan)) * 100
+
+    batting_stats["ball_boundary_ratio"] = (batting_stats["balls_faced"]/batting_stats["boundaries"].replace(0, np.nan))
+
+    batting_stats["runs_per_innings"] = (batting_stats["runs"]/batting_stats["innings_played"].replace(0, np.nan))
+
+    batting_stats["dot_ball_percent"] = (batting_stats["dot_balls"] /batting_stats["balls_faced"].replace(0, np.nan)) * 100
+
+    return batting_stats
 
 
-legal_bb = deliveries[deliveries["isWide"].isna() and deliveries["isNoBall"].isna()]
-balls_bowled = legal_bb.groupby("bowler").size()
-maximum_bb = balls_bowled.max()
+def aggregate_bowling_stats(data):
+    legal_bb = data[
+        (data["isWide"].isna()) &
+        (data["isNoBall"].isna())
+    ]
+
+    balls_bowled = legal_bb.groupby("bowler").size()
+
+    valid_wickets = [
+    "caught",
+    "bowled",
+    "lbw",
+    "stumped",
+    "caught and bowled",
+    "hit wicket"
+    ]
+
+    wicket_data = data[data["dismissal_kind"].isin(valid_wickets)]
+
+    wickets = wicket_data.groupby("bowler").size()
+
+    bowler_runs = (data["total_runs"]- data["Byes"].fillna(0)- data["LegByes"].fillna(0)- data["Penalty"].fillna(0))
+
+    runs_conceded = bowler_runs.groupby(data["bowler"]).sum()
+
+    matches_played = data.groupby("bowler")["matchId"].nunique()
+
+    dot_data = legal_bb[legal_bb["total_runs"] == 0]
+
+    dot_balls = dot_data.groupby("bowler").size()
+
+    boundary_data = legal_bb[legal_bb["batsman_runs"].isin([4, 6])]
+
+    boundaries_conceded = boundary_data.groupby("bowler").size()
+
+    bowling_stats = pd.DataFrame({
+        "balls_bowled": balls_bowled,
+        "wickets": wickets,
+        "runs_conceded": runs_conceded,
+        "matches_played": matches_played,
+        "dot_balls": dot_balls,
+        "boundaries_conceded": boundaries_conceded
+    }).fillna(0)
+
+    bowling_stats["economy"] = (bowling_stats["runs_conceded"]*6 / bowling_stats["balls_bowled"].replace(0, np.nan))
+    bowling_stats["bowling_strike_rate"] = (bowling_stats["balls_bowled"]/bowling_stats["wickets"].replace(0, np.nan))
+    bowling_stats["wickets_per_match"] = (bowling_stats["wickets"]/bowling_stats["matches_played"].replace(0, np.nan))
+    bowling_stats["dot_ball_percent"] = (bowling_stats["dot_balls"]/bowling_stats["balls_bowled"].replace(0, np.nan))*100
+    bowling_stats["boundary_conceded_percent"] = (bowling_stats["boundaries_conceded"] /bowling_stats["balls_bowled"].replace(0, np.nan)) * 100
+
+    bowling_stats["bowling_average"] = (bowling_stats["runs_conceded"]/bowling_stats["wickets"].replace(0, np.nan))
+    return bowling_stats
+
+def min_max_normalize(series):
+    min_val = series.min()
+    max_val = series.max()
+
+    if max_val == min_val:
+        return series.where(series.isna(), 0.5)
+
+    normalized = (series - min_val) / (max_val - min_val)
+
+    return normalized
+
+def inverted_min_max_normalize(series):
+   return 1 - min_max_normalize(series)
+
+def log_min_max_normalize(series):
+    return min_max_normalize(np.log1p(series))
+
+
+def normalize_batting_stats(data):
+    normalized_data = data.copy()
+
+    normalized_data["norm_runs"] = log_min_max_normalize(data["runs"])
+    normalized_data["norm_average"] = min_max_normalize(data["average"])
+    normalized_data["norm_strike_rate"] = min_max_normalize(data["strike_rate"])
+    normalized_data["norm_runs_per_innings"] = min_max_normalize(data["runs_per_innings"])
+    normalized_data["norm_boundary_percent"] = min_max_normalize(data["boundary_percent"])
+    normalized_data["norm_dot_ball_percent"] = inverted_min_max_normalize(data["dot_ball_percent"])
+
+    return normalized_data
+
+def normalize_bowling_stats(data):
+    normalized_data = data.copy()
+
+    normalized_data["norm_wickets"] = log_min_max_normalize(data["wickets"])
+    normalized_data["norm_economy"] = inverted_min_max_normalize(data["economy"])
+    normalized_data["norm_bowling_strike_rate"] = inverted_min_max_normalize(data["bowling_strike_rate"])
+    normalized_data["norm_wickets_per_match"] = min_max_normalize(data["wickets_per_match"])
+    normalized_data["norm_dot_ball_percent"] = min_max_normalize(data["dot_ball_percent"])
+    normalized_data["norm_boundary_conceded_percent"] = inverted_min_max_normalize(data["boundary_conceded_percent"])
+
+    return normalized_data
+
+
+alltime_batting = aggregate_batting_stats(deliveries)
+recent_batting = aggregate_batting_stats(recent_deliveries)
+
+alltime_bowling = aggregate_bowling_stats(deliveries)
+recent_bowling = aggregate_bowling_stats(recent_deliveries)
+
+eligible_batters = alltime_batting[alltime_batting["balls_faced"]>=250]
+eligible_bowlers = alltime_bowling[alltime_bowling["balls_bowled"]>=100]
+
+recent_eligible_batters = recent_batting[recent_batting.index.isin(eligible_batters.index)]
+recent_eligible_bowlers = recent_bowling[recent_bowling.index.isin(eligible_bowlers.index)]
+
+normalized_alltime_batting = normalize_batting_stats(eligible_batters)
+normalized_recent_batting = normalize_batting_stats(recent_eligible_batters)
+normalized_alltime_bowling = normalize_bowling_stats(eligible_bowlers)
+normalized_recent_bowling = normalize_bowling_stats(recent_eligible_bowlers)
+
+
+
+print(recent_eligible_batters[
+    ["balls_faced", "strike_rate"]
+].sort_values("strike_rate", ascending=False).head(10))
+
+print(recent_eligible_batters[
+    ["balls_faced", "average"]
+].sort_values("average", ascending=False).head(10))
+
+print(recent_eligible_bowlers[
+    ["balls_bowled", "economy"]
+].sort_values("economy").head(10))
+
+print(recent_eligible_bowlers[
+    ["balls_bowled", "bowling_strike_rate"]
+].sort_values("bowling_strike_rate").head(10))
