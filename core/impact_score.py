@@ -148,6 +148,11 @@ def normalize_bowling_stats(data):
 
     return normalized_data
 
+at_bat_thres = 250
+at_bowl_thres = 100
+
+rt_bat_thres = 100
+rt_bowl_thres = 60
 
 alltime_batting = aggregate_batting_stats(deliveries)
 recent_batting = aggregate_batting_stats(recent_deliveries)
@@ -155,31 +160,24 @@ recent_batting = aggregate_batting_stats(recent_deliveries)
 alltime_bowling = aggregate_bowling_stats(deliveries)
 recent_bowling = aggregate_bowling_stats(recent_deliveries)
 
-eligible_batters = alltime_batting[alltime_batting["balls_faced"]>=250]
-eligible_bowlers = alltime_bowling[alltime_bowling["balls_bowled"]>=100]
+eligible_batters = alltime_batting[alltime_batting["balls_faced"]>=at_bat_thres]
+eligible_bowlers = alltime_bowling[alltime_bowling["balls_bowled"]>=at_bowl_thres]
 
-recent_eligible_batters = recent_batting[recent_batting.index.isin(eligible_batters.index)]
-recent_eligible_bowlers = recent_bowling[recent_bowling.index.isin(eligible_bowlers.index)]
+recent_eligible_batters = recent_batting[recent_batting["balls_faced"]>=rt_bat_thres]
+recent_eligible_bowlers = recent_bowling[recent_bowling["balls_bowled"]>=rt_bowl_thres]
 
 normalized_alltime_batting = normalize_batting_stats(eligible_batters)
 normalized_recent_batting = normalize_batting_stats(recent_eligible_batters)
 normalized_alltime_bowling = normalize_bowling_stats(eligible_bowlers)
 normalized_recent_bowling = normalize_bowling_stats(recent_eligible_bowlers)
 
+print("All-time batters:", len(eligible_batters))
+print("All-time bowlers:", len(eligible_bowlers))
+print("Recent batters:", len(recent_eligible_batters))
+print("Recent bowlers:", len(recent_eligible_bowlers))
 
+print("\nRecent batting NaN values:")
+print(normalized_recent_batting.filter(like="norm_").isna().sum())
 
-print(recent_eligible_batters[
-    ["balls_faced", "strike_rate"]
-].sort_values("strike_rate", ascending=False).head(10))
-
-print(recent_eligible_batters[
-    ["balls_faced", "average"]
-].sort_values("average", ascending=False).head(10))
-
-print(recent_eligible_bowlers[
-    ["balls_bowled", "economy"]
-].sort_values("economy").head(10))
-
-print(recent_eligible_bowlers[
-    ["balls_bowled", "bowling_strike_rate"]
-].sort_values("bowling_strike_rate").head(10))
+print("\nRecent bowling NaN values:")
+print(normalized_recent_bowling.filter(like="norm_").isna().sum())
