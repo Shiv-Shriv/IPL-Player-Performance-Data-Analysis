@@ -166,7 +166,11 @@ def calculate_batting_benchmarks(data):
 
         "boundary_percent": (total_boundaries / total_balls) * 100 if total_balls > 0 else np.nan,
 
-        "dot_ball_percent": (total_dot_balls / total_balls) * 100 if total_balls > 0 else np.nan
+        "dot_ball_percent": (total_dot_balls / total_balls) * 100 if total_balls > 0 else np.nan,
+
+        "runs_per_ball": total_runs / total_balls if total_balls > 0 else np.nan,
+
+        "dismissal_rate": total_dismissals / total_balls if total_balls > 0 else np.nan,
     }
 
 
@@ -190,6 +194,68 @@ def calculate_bowling_benchmarks(data):
 
         "boundary_conceded_percent": (total_boundaries / total_balls) * 100 if total_balls > 0 else np.nan
     }
+
+
+def shrink_rate(numerator, denominator, benchmark, k, multiplier=1):
+    return (
+        (numerator * multiplier + k * benchmark)
+        / (denominator + k)
+    )
+
+def shrink_batting_stats(data, benchmarks):
+    adjusted_data = data.copy()
+
+    adjusted_data["adj_strike_rate"] = shrink_rate(
+        data["runs"],
+        data["balls_faced"],
+        benchmarks["strike_rate"],
+        k=20,
+        multiplier=100
+    )
+
+    adjusted_data["adj_runs_per_ball"] = shrink_rate(
+    data["runs"],
+    data["balls_faced"],
+    benchmarks["runs_per_ball"],
+    k=20
+    )
+
+    adjusted_data["adj_dismissal_rate"] = shrink_rate(
+        data["dismissals"],
+        data["balls_faced"],
+        benchmarks["dismissal_rate"],
+        k=20
+    )
+
+    adjusted_data["adj_average"] = (
+        adjusted_data["adj_runs_per_ball"]
+        / adjusted_data["adj_dismissal_rate"].replace(0, np.nan)
+    )
+
+    adjusted_data["adj_boundary_percent"] = shrink_rate(
+    data["boundaries"],
+    data["balls_faced"],
+    benchmarks["boundary_percent"],
+    k=20,
+    multiplier=100
+    )
+
+    adjusted_data["adj_dot_ball_percent"] = shrink_rate(
+        data["dot_balls"],
+        data["balls_faced"],
+        benchmarks["dot_ball_percent"],
+        k=20,
+        multiplier=100
+    )
+
+    adjusted_data["adj_runs_per_innings"] = shrink_rate(
+        data["runs"],
+        data["innings_played"],
+        benchmarks["runs_per_innings"],
+        k=3
+    )
+
+    return adjusted_data
 
 at_bat_thres = 250
 at_bowl_thres = 100
@@ -220,14 +286,13 @@ normalized_recent_batting = normalize_batting_stats(recent_eligible_batters)
 normalized_alltime_bowling = normalize_bowling_stats(eligible_bowlers)
 normalized_recent_bowling = normalize_bowling_stats(recent_eligible_bowlers)
 
-print("All-time batting benchmarks:")
-print(alltime_batting_benchmarks)
+adjusted_alltime_batting = shrink_batting_stats(
+    eligible_batters,
+    alltime_batting_benchmarks
+)
 
-print("\nRecent batting benchmarks:")
-print(recent_batting_benchmarks)
+adjusted_recent_batting = shrink_batting_stats(
+    recent_eligible_batters,
+    recent_batting_benchmarks
+)
 
-print("\nAll-time bowling benchmarks:")
-print(alltime_bowling_benchmarks)
-
-print("\nRecent bowling benchmarks:")
-print(recent_bowling_benchmarks)
