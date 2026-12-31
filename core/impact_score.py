@@ -124,31 +124,6 @@ def log_min_max_normalize(series):
     return min_max_normalize(np.log1p(series))
 
 
-def normalize_batting_stats(data):
-    normalized_data = data.copy()
-
-    normalized_data["norm_runs"] = log_min_max_normalize(data["runs"])
-    normalized_data["norm_average"] = min_max_normalize(data["average"])
-    normalized_data["norm_strike_rate"] = min_max_normalize(data["strike_rate"])
-    normalized_data["norm_runs_per_innings"] = min_max_normalize(data["runs_per_innings"])
-    normalized_data["norm_boundary_percent"] = min_max_normalize(data["boundary_percent"])
-    normalized_data["norm_dot_ball_percent"] = inverted_min_max_normalize(data["dot_ball_percent"])
-
-    return normalized_data
-
-def normalize_bowling_stats(data):
-    normalized_data = data.copy()
-
-    normalized_data["norm_wickets"] = log_min_max_normalize(data["wickets"])
-    normalized_data["norm_economy"] = inverted_min_max_normalize(data["economy"])
-    normalized_data["norm_bowling_strike_rate"] = inverted_min_max_normalize(data["bowling_strike_rate"])
-    normalized_data["norm_wickets_per_match"] = min_max_normalize(data["wickets_per_match"])
-    normalized_data["norm_dot_ball_percent"] = min_max_normalize(data["dot_ball_percent"])
-    normalized_data["norm_boundary_conceded_percent"] = inverted_min_max_normalize(data["boundary_conceded_percent"])
-
-    return normalized_data
-
-
 def calculate_batting_benchmarks(data):
     total_runs = data["runs"].sum()
     total_balls = data["balls_faced"].sum()
@@ -270,6 +245,63 @@ def shrink_bowling_stats(data, benchmarks):
     adjusted_data["adj_bowling_strike_rate"] = (1 / adjusted_data["adj_wicket_rate"].replace(0, np.nan))
     return adjusted_data
 
+
+def normalize_batting_stats(data, adjusted=False):
+    normalized_data = data.copy()
+    prefix = "adj_" if adjusted else ""
+
+    normalized_data["norm_runs"] = log_min_max_normalize(data["runs"])
+    normalized_data["norm_average"] = min_max_normalize(data[prefix+"average"])
+    normalized_data["norm_strike_rate"] = min_max_normalize(data[prefix+"strike_rate"])
+    normalized_data["norm_runs_per_innings"] = min_max_normalize(data[prefix+"runs_per_innings"])
+    normalized_data["norm_boundary_percent"] = min_max_normalize(data[prefix+"boundary_percent"])
+    normalized_data["norm_dot_ball_percent"] = inverted_min_max_normalize(data[prefix+"dot_ball_percent"])
+
+    return normalized_data
+
+def normalize_bowling_stats(data, adjusted=False):
+    normalized_data = data.copy()
+    prefix = "adj_" if adjusted else ""
+
+    normalized_data["norm_wickets"] = log_min_max_normalize(data["wickets"])
+    normalized_data["norm_economy"] = inverted_min_max_normalize(data[prefix+"economy"])
+    normalized_data["norm_bowling_strike_rate"] = inverted_min_max_normalize(data[prefix+"bowling_strike_rate"])
+    normalized_data["norm_wickets_per_match"] = min_max_normalize(data[prefix+"wickets_per_match"])
+    normalized_data["norm_dot_ball_percent"] = min_max_normalize(data[prefix+"dot_ball_percent"])
+    normalized_data["norm_boundary_conceded_percent"] = inverted_min_max_normalize(data[prefix+"boundary_conceded_percent"])
+
+    return normalized_data
+
+
+def calculate_batting_score(data):
+    scored_data = data.copy()
+
+    scored_data["batting_score"] = 100*(
+        0.3*data["norm_runs"] + 
+        0.2*data["norm_average"] + 
+        0.25*data["norm_strike_rate"]+ 
+        0.1*data["norm_runs_per_innings"]+ 
+        0.1*data["norm_boundary_percent"]+ 
+        0.05*data["norm_dot_ball_percent"])
+
+    return scored_data
+
+
+def calculate_bowling_score(data):
+    scored_data = data.copy()
+
+    scored_data["bowling_score"] = 100*(
+        0.3*data["norm_wickets"] + 
+        0.25*(data["norm_economy"]) + 
+        0.2*data["norm_bowling_strike_rate"] + 
+        0.1*data["norm_wickets_per_match"] + 
+        0.1*data["norm_dot_ball_percent"] + 
+        0.05*data["norm_boundary_conceded_percent"])
+
+    return scored_data
+
+
+
 at_bat_thres = 250
 at_bowl_thres = 100
 
@@ -304,7 +336,6 @@ normalized_alltime_bowling = normalize_bowling_stats(eligible_bowlers)
 normalized_recent_bowling = normalize_bowling_stats(recent_eligible_bowlers)
 
 
-
 adjusted_alltime_batting = shrink_batting_stats(eligible_batters,alltime_batting_benchmarks)
 adjusted_recent_batting = shrink_batting_stats(recent_eligible_batters,recent_batting_benchmarks)
 adjusted_alltime_bowling = shrink_bowling_stats(eligible_bowlers,alltime_bowling_benchmarks)
@@ -312,3 +343,45 @@ adjusted_recent_bowling = shrink_bowling_stats(recent_eligible_bowlers,recent_bo
 
 
 
+normalized_adjusted_alltime_batting = normalize_batting_stats(adjusted_alltime_batting, adjusted=True)
+normalized_adjusted_recent_batting = normalize_batting_stats(adjusted_recent_batting, adjusted=True)
+normalized_adjusted_alltime_bowling = normalize_bowling_stats(adjusted_alltime_bowling, adjusted=True)
+normalized_adjusted_recent_bowling = normalize_bowling_stats(adjusted_recent_bowling, adjusted=True)
+
+
+
+scored_alltime_batting = calculate_batting_score(normalized_adjusted_alltime_batting)
+scored_recent_batting = calculate_batting_score(normalized_adjusted_recent_batting)
+scored_alltime_bowling = calculate_bowling_score(normalized_adjusted_alltime_bowling)
+scored_recent_bowling = calculate_bowling_score(normalized_adjusted_recent_bowling)
+
+def verify_normalization(data):
+    normalized = data.filter(like="norm_")
+
+    print("Number of normalized columns:", normalized.shape[1])
+    print("NaN values:", normalized.isna().sum().sum())
+    print("Minimum value:", normalized.min().min())
+    print("Maximum value:", normalized.max().max())
+
+
+
+print("\nRECENT BATTING")
+print(
+    scored_recent_batting["batting_score"]
+    .sort_values(ascending=False)
+    .head(15)
+)
+
+print("\nALL-TIME BOWLING")
+print(
+    scored_alltime_bowling["bowling_score"]
+    .sort_values(ascending=False)
+    .head(15)
+)
+
+print("\nRECENT BOWLING")
+print(
+    scored_recent_bowling["bowling_score"]
+    .sort_values(ascending=False)
+    .head(15)
+)
