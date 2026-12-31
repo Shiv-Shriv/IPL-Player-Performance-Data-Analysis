@@ -257,23 +257,38 @@ def shrink_batting_stats(data, benchmarks):
 
     return adjusted_data
 
+
+def shrink_bowling_stats(data, benchmarks):
+    adjusted_data = data.copy()
+
+    adjusted_data["adj_economy"] = shrink_rate(data["runs_conceded"], data["balls_bowled"], benchmarks["economy"], 20, 6)
+    adjusted_data["adj_wicket_rate"] = shrink_rate(data["wickets"], data["balls_bowled"], benchmarks["wicket_rate"], 20)
+    adjusted_data["adj_wickets_per_match"] = shrink_rate(data["wickets"], data["matches_played"], benchmarks["wickets_per_match"], 3)
+    adjusted_data["adj_dot_ball_percent"] = shrink_rate(data["dot_balls"], data["balls_bowled"], benchmarks["dot_ball_percent"], 20, 100)
+    adjusted_data["adj_boundary_conceded_percent"] = shrink_rate(data["boundaries_conceded"], data["balls_bowled"], benchmarks["boundary_conceded_percent"], 20, 100)
+
+    adjusted_data["adj_bowling_strike_rate"] = (1 / adjusted_data["adj_wicket_rate"].replace(0, np.nan))
+    return adjusted_data
+
 at_bat_thres = 250
 at_bowl_thres = 100
 
 rt_bat_thres = 100
 rt_bowl_thres = 60
 
+
 alltime_batting = aggregate_batting_stats(deliveries)
 recent_batting = aggregate_batting_stats(recent_deliveries)
-
 alltime_bowling = aggregate_bowling_stats(deliveries)
 recent_bowling = aggregate_bowling_stats(recent_deliveries)
 
+
+
 eligible_batters = alltime_batting[alltime_batting["balls_faced"]>=at_bat_thres]
 eligible_bowlers = alltime_bowling[alltime_bowling["balls_bowled"]>=at_bowl_thres]
-
 recent_eligible_batters = recent_batting[recent_batting["balls_faced"]>=rt_bat_thres]
 recent_eligible_bowlers = recent_bowling[recent_bowling["balls_bowled"]>=rt_bowl_thres]
+
 
 
 alltime_batting_benchmarks = calculate_batting_benchmarks(eligible_batters)
@@ -281,18 +296,19 @@ recent_batting_benchmarks = calculate_batting_benchmarks(recent_eligible_batters
 alltime_bowling_benchmarks = calculate_bowling_benchmarks(eligible_bowlers)
 recent_bowling_benchmarks = calculate_bowling_benchmarks(recent_eligible_bowlers)
 
+
+
 normalized_alltime_batting = normalize_batting_stats(eligible_batters)
 normalized_recent_batting = normalize_batting_stats(recent_eligible_batters)
 normalized_alltime_bowling = normalize_bowling_stats(eligible_bowlers)
 normalized_recent_bowling = normalize_bowling_stats(recent_eligible_bowlers)
 
-adjusted_alltime_batting = shrink_batting_stats(
-    eligible_batters,
-    alltime_batting_benchmarks
-)
 
-adjusted_recent_batting = shrink_batting_stats(
-    recent_eligible_batters,
-    recent_batting_benchmarks
-)
+
+adjusted_alltime_batting = shrink_batting_stats(eligible_batters,alltime_batting_benchmarks)
+adjusted_recent_batting = shrink_batting_stats(recent_eligible_batters,recent_batting_benchmarks)
+adjusted_alltime_bowling = shrink_bowling_stats(eligible_bowlers,alltime_bowling_benchmarks)
+adjusted_recent_bowling = shrink_bowling_stats(recent_eligible_bowlers,recent_bowling_benchmarks)
+
+
 
