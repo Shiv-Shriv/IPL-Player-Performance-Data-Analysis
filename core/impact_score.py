@@ -310,6 +310,33 @@ def calculate_bowling_score(data):
     return scored_data
 
 
+def standardize_score(series):
+    score_mean = series.mean()
+    score_sd = series.std(ddof=0)
+
+    if score_sd == 0:
+        return series.where(series.isna(), 0.0)
+
+    return (series - score_mean)/score_sd
+
+
+
+def combine_player_scores(batting_data, bowling_data):
+
+    batting_scores = batting_data[
+        ["batting_score", "batting_z_score"]
+    ]
+
+    bowling_scores = bowling_data[
+        ["bowling_score", "bowling_z_score"]
+    ]
+
+    combined_data = batting_scores.join(
+        bowling_scores,
+        how="outer"
+    )
+
+    return combined_data
 
 at_bat_thres = 250
 at_bowl_thres = 100
@@ -364,58 +391,21 @@ scored_recent_batting = calculate_batting_score(normalized_adjusted_recent_batti
 scored_alltime_bowling = calculate_bowling_score(normalized_adjusted_alltime_bowling)
 scored_recent_bowling = calculate_bowling_score(normalized_adjusted_recent_bowling)
 
-def verify_normalization(data):
-    normalized = data.filter(like="norm_")
-
-    print("Number of normalized columns:", normalized.shape[1])
-    print("NaN values:", normalized.isna().sum().sum())
-    print("Minimum value:", normalized.min().min())
-    print("Maximum value:", normalized.max().max())
-
-def analyze_distribution(data, score_col, title):
-
-    scores = data[score_col].dropna()
-
-    print("\n", title)
-    print("Skewness:", scores.skew())
-    print("Excess Kurtosis:", scores.kurt())
-
-    fig, axes = plt.subplots(1, 2, figsize=(12, 5))
-
-    axes[0].hist(scores, bins=20, edgecolor="black")
-    axes[0].set_title("Score Distribution")
-    axes[0].set_xlabel("Score")
-    axes[0].set_ylabel("Frequency")
-
-    stats.probplot(scores, dist="norm", plot=axes[1])
-    axes[1].set_title("Normal Q-Q Plot")
-
-    fig.suptitle(title)
-    plt.tight_layout()
+scored_alltime_batting["batting_z_score"] = standardize_score(scored_alltime_batting["batting_score"])
+scored_recent_batting["batting_z_score"] = standardize_score(scored_recent_batting["batting_score"])
+scored_alltime_bowling["bowling_z_score"] = standardize_score(scored_alltime_bowling["bowling_score"])
+scored_recent_bowling["bowling_z_score"] = standardize_score(scored_recent_bowling["bowling_score"])
 
 
-analyze_distribution(
-    scored_alltime_batting,
-    "batting_score",
-    "All-Time Batting"
-)
+alltime_player_scores = combine_player_scores(scored_alltime_batting,scored_alltime_bowling)
 
-analyze_distribution(
-    scored_alltime_bowling,
-    "bowling_score",
-    "All-Time Bowling"
-)
+recent_player_scores = combine_player_scores(scored_recent_batting,scored_recent_bowling)
 
-analyze_distribution(
-    scored_recent_batting,
-    "batting_score",
-    "Recent Batting"
-)
+def verify_standardization(series):
+    print("Count:", series.count())
+    print("Mean:", series.mean())
+    print("Standard deviation:", series.std(ddof=0))
+    print("Minimum:", series.min())
+    print("Maximum:", series.max())
+    print("NaN values:", series.isna().sum())
 
-analyze_distribution(
-    scored_recent_bowling,
-    "bowling_score",
-    "Recent Bowling"
-)
-
-plt.show()

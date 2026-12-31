@@ -1,0 +1,200 @@
+PLAYER ROLE AND SCORING ELIGIBILITY OVERLAP
+
+Objective:
+Investigate the relationship between workload-based player
+roles and statistical eligibility for batting and bowling
+Impact Scores.
+
+Role classification parameters:
+
+Minimum BF/match: 5
+Minimum BB/match: 5
+Minimum batting appearance: 50%
+Minimum bowling appearance: 50%
+
+Scoring eligibility thresholds:
+
+All-time batting: 250 balls faced
+All-time bowling: 100 balls bowled
+Recent batting: 100 balls faced
+Recent bowling: 60 balls bowled
+
+
+ALL-TIME (2008–2025)
+
+batting_eligible False       True
+bowling_eligible False True  False True
+role
+All-Rounder         37    23     0    49
+Batter             152     1   116    22
+Bowler              96   240     0    11
+Unclassified        21     0     0     0
+
+
+Reformatted table:
+
+Role            Neither   Batting Only   Bowling Only   Both
+All-Rounder          37              0             23     49
+Batter              152            116              1     22
+Bowler               96              0            240     11
+Unclassified         21              0              0      0
+Total               306            116            264     82
+
+Total role-classified population: 768
+Total scoring-eligible population: 462
+
+Total batting-eligible players: 198
+Total bowling-eligible players: 346
+Total dual-eligible players: 82
+
+Dual-eligible all-rounders: 49
+Dual-eligible specialist batters: 22
+Dual-eligible specialist bowlers: 11
+
+Dual-eligible specialists: 33
+Percentage of dual-eligible players who are specialists:
+40.24%
+
+
+RECENT (2023–2025)
+
+batting_eligible False       True
+bowling_eligible False True  False True
+role
+All-Rounder          9     4     0    17
+Batter              37     0    81     6
+Bowler              34   106     0     6
+Unclassified        15     0     0     0
+
+
+Reformatted table:
+
+Role            Neither   Batting Only   Bowling Only   Both
+All-Rounder           9              0              4     17
+Batter               37             81              0      6
+Bowler               34              0            106      6
+Unclassified         15              0              0      0
+Total                95             81            110     29
+
+Total role-classified population: 315
+Total scoring-eligible population: 220
+
+Total batting-eligible players: 110
+Total bowling-eligible players: 139
+Total dual-eligible players: 29
+
+Dual-eligible all-rounders: 17
+Dual-eligible specialist batters: 6
+Dual-eligible specialist bowlers: 6
+
+Dual-eligible specialists: 12
+Percentage of dual-eligible players who are specialists:
+41.38%
+
+
+ALL-ROUNDER ELIGIBILITY BREAKDOWN
+
+All-time:
+
+Total all-rounders: 109
+Eligible in both disciplines: 49
+Eligible only in batting: 0
+Eligible only in bowling: 23
+Eligible in neither discipline: 37
+
+Recent:
+
+Total all-rounders: 30
+Eligible in both disciplines: 17
+Eligible only in batting: 0
+Eligible only in bowling: 4
+Eligible in neither discipline: 9
+
+
+OBSERVATIONS
+
+1. Approximately 40% of dual-eligible players in both
+   periods are classified as specialists under the
+   workload-based role classification model.
+
+2. Statistical eligibility in both disciplines is
+   insufficient evidence to classify a player as an
+   all-rounder.
+
+3. Role classification and scoring eligibility must
+   remain separate concepts.
+
+4. Not every workload-classified all-rounder qualifies
+   for both disciplinary scores.
+
+5. There are 23 all-time and 4 recent all-rounders
+   who qualify only for bowling scores.
+
+6. One all-time specialist batter qualifies only for
+   a bowling score.
+
+7. No unclassified players qualify for a disciplinary
+   score in either period.
+
+8. The combined eligibility totals reconcile with
+   the previously calculated scoring populations.
+
+
+PROPOSED SCORING INTEGRATION RULES
+
+Specialist batter:
+Use the batting score if batting-eligible.
+
+Specialist bowler:
+Use the bowling score if bowling-eligible.
+
+All-rounder eligible in both disciplines:
+Use a combined batting and bowling score.
+
+All-rounder eligible in only one discipline:
+Provide a partial assessment based on the available
+disciplinary score, explicitly labelled as incomplete.
+
+Specialist eligible only in the secondary discipline:
+Do not provide a primary-role Impact Score.
+
+Player eligible in neither discipline:
+Do not calculate an Impact Score.
+
+Missing standardized scores must not be replaced by zero,
+as a zero Z-score represents average relative performance.
+
+
+NEXT EXPERIMENT
+
+Analyze the batting and bowling Z-score distributions
+of dual-eligible workload-classified all-rounders.
+
+All-time population: 49
+Recent population: 17
+
+Required statistics:
+
+- Mean
+- Standard deviation
+- Minimum and maximum
+- Quartiles
+- Pearson correlation
+- Spearman correlation
+- Individual batting and bowling Z-scores
+
+These results will inform combined score weighting
+and cross-discipline calibration before the final
+Normal CDF transformation.
+
+
+LIMITATIONS
+
+Role classifications are inferred from observed workloads
+using heuristic thresholds.
+
+The recent dual-eligible all-rounder population is small.
+
+The proposed scoring integration rules, all-rounder
+weights and final calibration method have not yet
+been finalized.

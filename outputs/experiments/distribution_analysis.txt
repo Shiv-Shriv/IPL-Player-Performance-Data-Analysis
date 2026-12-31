@@ -1,0 +1,365 @@
+DISCIPLINARY SCORE DISTRIBUTION ANALYSIS
+
+Objective:
+Investigate the statistical distributions of batting and
+bowling Impact Scores to determine an appropriate
+cross-discipline standardization and calibration method.
+
+Examine distribution shape, symmetry, skewness, kurtosis
+and deviations from normality before applying Z-score
+standardization and the proposed Normal CDF transformation.
+
+
+METHODOLOGY
+
+Scoring model: Model C
+
+Statistical shrinkage parameters:
+
+k_balls   = 100
+k_innings = 3
+k_matches = 3
+
+Four independent eligible player populations are analyzed:
+
+1. All-time batting (2008–2025)
+2. All-time bowling (2008–2025)
+3. Recent batting (2023–2025)
+4. Recent bowling (2023–2025)
+
+Distribution diagnostics:
+
+- Descriptive statistics
+- Histograms with 20 bins
+- Normal Q-Q plots
+- Skewness
+- Excess kurtosis
+
+Histograms are used to examine the overall distribution
+shape and concentration of disciplinary scores.
+
+Normal Q-Q plots are used to visually assess deviations
+from a theoretical normal distribution.
+
+Skewness measures distribution asymmetry.
+
+Excess kurtosis describes the standardized fourth moment
+relative to that of a normal distribution.
+
+
+REFERENCE VALUES
+
+Normal distribution:
+
+Skewness = 0
+Excess kurtosis = 0
+
+Negative skewness:
+Greater asymmetry towards the lower-value tail.
+
+Positive skewness:
+Greater asymmetry towards the higher-value tail.
+
+Negative excess kurtosis:
+Lower standardized fourth moment than a normal distribution.
+
+Positive excess kurtosis:
+Higher standardized fourth moment than a normal distribution.
+
+
+DESCRIPTIVE STATISTICS
+
+ALL-TIME BATTING (2008–2025)
+
+Count:    198
+Mean:     44.193480
+Std:      15.987748
+Minimum:   3.986842
+25%:      33.601236
+Median:   43.801522
+75%:      55.849480
+Maximum:  77.311745
+
+Skewness: -0.18484198992151188
+Excess kurtosis: -0.5208787245284694
+
+
+ALL-TIME BOWLING (2008–2025)
+
+Count:    346
+Mean:     48.600917
+Std:      13.471869
+Minimum:  17.447129
+25%:      38.400282
+Median:   47.731196
+75%:      59.535614
+Maximum:  82.959359
+
+Skewness: 0.01983750341269342
+Excess kurtosis: -0.6345423155195511
+
+
+RECENT BATTING (2023–2025)
+
+Count:    110
+Mean:     49.354837
+Std:      15.947348
+Minimum:   1.768509
+25%:      40.755730
+Median:   50.234265
+75%:      58.871787
+Maximum:  84.031751
+
+Skewness: -0.2568140843957625
+Excess kurtosis: 0.3699126213433397
+
+
+RECENT BOWLING (2023–2025)
+
+Count:    139
+Mean:     45.821480
+Std:      15.528862
+Minimum:   6.914363
+25%:      33.835785
+Median:   47.173169
+75%:      56.286477
+Maximum:  84.279479
+
+Skewness: -0.1032439916596876
+Excess kurtosis: -0.6210313844400597
+
+
+SUMMARY TABLE
+
+Population         Count    Mean       Std        Skewness    Excess Kurtosis
+All-time Batting     198    44.1935    15.9877     -0.1848            -0.5209
+All-time Bowling     346    48.6009    13.4719      0.0198            -0.6345
+Recent Batting       110    49.3548    15.9473     -0.2568             0.3699
+Recent Bowling       139    45.8215    15.5289     -0.1032            -0.6210
+
+Note:
+The descriptive statistics use sample standard deviation
+(ddof = 1), as returned by Pandas describe().
+
+Subsequent Z-score standardization uses population
+standard deviation (ddof = 0).
+
+
+INDIVIDUAL DISTRIBUTION OBSERVATIONS
+
+ALL-TIME BATTING
+
+- Mild negative skewness.
+- Negative excess kurtosis.
+- Approximately symmetric overall distribution.
+- The distribution exhibits deviations from theoretical
+  normality, particularly towards its extremes.
+
+
+ALL-TIME BOWLING
+
+- Skewness is extremely close to zero.
+- Most symmetric distribution among the four populations
+  according to absolute skewness.
+- Negative excess kurtosis.
+- Lower standardized fourth moment than a theoretical
+  normal distribution.
+
+
+RECENT BATTING
+
+- Highest absolute skewness among the four populations.
+- Mild negative skewness.
+- Only population exhibiting positive excess kurtosis.
+- Greater deviation towards the lower-score extreme
+  was observed in the distribution diagnostics.
+
+
+RECENT BOWLING
+
+- Mild negative skewness.
+- Negative excess kurtosis.
+- Approximately symmetric overall distribution.
+- Distribution tails deviate from theoretical normality.
+
+
+GENERAL OBSERVATIONS
+
+1. All four distributions exhibit relatively low absolute
+   skewness, with values below 0.3.
+
+2. None of the four populations exhibits substantial
+   distribution asymmetry according to the observed
+   skewness values.
+
+3. Three of the four populations exhibit negative
+   excess kurtosis.
+
+4. Recent batting is the only population exhibiting
+   positive excess kurtosis.
+
+5. Histograms and Normal Q-Q plots suggest approximately
+   normal behaviour in the central regions, with
+   deviations towards the distribution tails.
+
+6. The original batting and bowling score distributions
+   have different means and standard deviations.
+
+7. These differences motivate standardization before
+   combining disciplinary scores.
+
+8. The relatively symmetric distributions support
+   investigating a normal-reference transformation,
+   while acknowledging that exact normality is absent.
+
+9. The bounded nature of the original Impact Scores
+   prevents their distributions from being exactly normal.
+
+
+STANDARDIZATION METHODS CONSIDERED
+
+1. Z-score standardization
+
+   Expresses disciplinary performance relative to the
+   mean and standard deviation of its eligible population.
+
+   Advantages:
+   - Preserves relative ordering.
+   - Preserves standardized distances between scores.
+   - Establishes a common location and scale.
+   - Suitable for subsequent mathematical combination.
+
+   Limitations:
+   - Produces an unbounded theoretical reference scale.
+   - Does not guarantee normality.
+   - Does not directly represent empirical percentiles.
+
+
+2. Empirical percentile transformation
+
+   Expresses relative standing using the observed
+   distribution of eligible player scores.
+
+   Advantages:
+   - Does not require a normality assumption.
+   - Provides interpretable relative rankings.
+
+   Limitations:
+   - Does not preserve original score distances.
+   - Resolution depends on population size.
+   - Can obscure differences in performance magnitude.
+
+
+3. Z-score followed by Normal CDF transformation
+
+   Converts standardized scores into a bounded
+   normal-reference scale between 0 and 100.
+
+   Formula:
+
+   Z = (X - mu) / sigma
+
+   Transformed Score = 100 * Phi(Z)
+
+   Where Phi represents the standard normal cumulative
+   distribution function.
+
+   Advantages:
+   - Smooth and monotonic transformation.
+   - Produces a bounded and interpretable reference scale.
+   - Preserves the ordering of standardized scores.
+   - Does not require empirical rank discretization.
+
+   Limitations:
+   - Does not produce exact empirical percentiles unless
+     the reference distribution is standard normal.
+   - Nonlinear transformation compresses extreme values.
+   - Cross-discipline calibration requires further analysis.
+
+
+DECISION
+
+Proceed with Z-score standardization as the intermediate
+statistical reference scale.
+
+Standardize all four disciplinary populations independently.
+
+Retain the original disciplinary scores alongside their
+standardized values.
+
+Investigate the Normal CDF transformation as the final
+bounded Impact Score transformation.
+
+Perform additional cross-discipline analysis before
+finalizing the combined score calculation.
+
+Do not interpret normal-reference scores as exact
+empirical percentiles.
+
+
+VISUAL DIAGNOSTICS
+
+Associated histogram and Normal Q-Q plot figures are
+stored separately in:
+
+outputs/figures/
+
+Associated validation script:
+
+validation/distribution_analysis.py
+
+The visual diagnostics should be retained alongside this
+numerical analysis for reproducibility and future
+methodology documentation.
+
+
+LIMITATIONS
+
+1. Skewness and excess kurtosis alone cannot establish
+   that a distribution is normal.
+
+2. Histogram interpretation depends partly on bin selection.
+
+3. Normal Q-Q plot interpretation is primarily visual.
+
+4. No formal normality hypothesis test was conducted
+   as part of this recorded experiment.
+
+5. The original disciplinary scores are bounded weighted
+   combinations of normalized statistical metrics.
+
+6. The recent populations are smaller than their
+   all-time counterparts.
+
+7. Distribution properties may change when new seasons
+   are added to the dataset.
+
+8. Standardization does not establish equivalence in
+   actual cricketing value between batting and bowling.
+
+9. The analysis concerns the distribution of constructed
+   disciplinary scores, not their predictive validity
+   or causal relationship with match outcomes.
+
+10. The final combined scoring and calibration method
+    remains subject to further experimentation.
+
+
+NEXT STEP
+
+Implement Z-score standardization independently for:
+
+- All-time batting scores
+- All-time bowling scores
+- Recent batting scores
+- Recent bowling scores
+
+Verify that each standardized population has:
+
+- Mean approximately equal to zero
+- Population standard deviation approximately equal to one
+- No missing scores within the eligible population
+
+Save the resulting verification output in:
+
+outputs/experiments/standardization_analysis.txt

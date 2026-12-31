@@ -1,0 +1,218 @@
+DISCIPLINARY SCORE STANDARDIZATION ANALYSIS
+
+Objective:
+Standardize batting and bowling Impact Scores to establish
+a common statistical reference scale before combining
+disciplinary scores into an overall player Impact Score.
+
+
+METHODOLOGY
+
+Standardization method: Z-score standardization
+
+Formula:
+
+Z = (X - mu) / sigma
+
+Where:
+
+X     = Original disciplinary score
+mu    = Population mean of disciplinary scores
+sigma = Population standard deviation of disciplinary scores
+Z     = Standardized disciplinary score
+
+Population standard deviation is calculated using ddof = 0.
+
+Standardization is performed independently for four
+eligible player populations:
+
+1. All-time batting (2008–2025)
+2. All-time bowling (2008–2025)
+3. Recent batting (2023–2025)
+4. Recent bowling (2023–2025)
+
+The input scores are generated using Model C, incorporating
+statistical shrinkage, metric normalization and weighted
+disciplinary score calculation.
+
+
+EXPECTED PROPERTIES
+
+Mean: Approximately 0
+Population standard deviation: Approximately 1
+Missing values: 0 within each eligible population
+
+Positive Z-score:
+Above-average disciplinary performance.
+
+Negative Z-score:
+Below-average disciplinary performance.
+
+Zero Z-score:
+Average disciplinary performance within the corresponding
+eligible reference population.
+
+
+ALL-TIME BATTING (2008–2025)
+
+Count: 198
+Mean: 1.6148698540002277e-16
+Standard deviation: 0.9999999999999999
+Minimum: -2.5212154206680792
+Maximum: 2.076728710188664
+NaN values: 0
+
+
+ALL-TIME BOWLING (2008–2025)
+
+Count: 346
+Mean: 1.7455529635725006e-16
+Standard deviation: 1.0
+Minimum: -2.3158558808634777
+Maximum: 2.5540778334430385
+NaN values: 0
+
+
+RECENT BATTING (2023–2025)
+
+Count: 110
+Mean: -9.891077855751394e-17
+Standard deviation: 1.0
+Minimum: -2.9976216713809776
+Maximum: 2.1844146499353405
+NaN values: 0
+
+
+RECENT BOWLING (2023–2025)
+
+Count: 139
+Mean: -2.8753977616191105e-17
+Standard deviation: 1.0
+Minimum: -2.5145327086100675
+Maximum: 2.485506601518054
+NaN values: 0
+
+
+SUMMARY TABLE
+
+Population         Count    Mean    Std Dev    Min        Max       NaNs
+All-time Batting     198    0.00       1.00    -2.5212     2.0767      0
+All-time Bowling     346    0.00       1.00    -2.3159     2.5541      0
+Recent Batting       110    0.00       1.00    -2.9976     2.1844      0
+Recent Bowling       139    0.00       1.00    -2.5145     2.4855      0
+
+
+OBSERVATIONS
+
+1. All four eligible player populations have standardized
+   means approximately equal to zero.
+
+2. All four populations have population standard deviations
+   approximately equal to one.
+
+3. Extremely small deviations from the expected mean and
+   standard deviation arise from floating-point precision.
+
+4. No missing standardized scores are present within any
+   of the four eligible populations.
+
+5. Standardization preserves the original relative ordering
+   of players within each disciplinary population.
+
+6. Differences in the original means and standard deviations
+   of batting and bowling scores are removed.
+
+7. Batting and bowling Z-scores now express performance in
+   terms of standard deviations from their respective
+   eligible population means.
+
+8. Independent period-specific standardization ensures
+   that recent scores are evaluated against recent
+   eligible populations rather than historical populations.
+
+9. Recent batting has the largest observed standardized
+   range among the four populations.
+
+10. All four populations satisfy the expected mathematical
+    properties of Z-score standardization.
+
+
+DECISION
+
+Retain Z-score standardization as the intermediate
+statistical reference scale for disciplinary scores.
+
+Preserve the original batting and bowling scores alongside
+their standardized values.
+
+Do not overwrite raw disciplinary scores.
+
+Perform standardization independently for each discipline
+and each evaluation period.
+
+Use standardized scores for subsequent investigation of
+cross-discipline weighting and overall Impact Score
+calibration.
+
+
+LIMITATIONS
+
+1. Z-score standardization does not transform an arbitrary
+   distribution into a standard normal distribution.
+
+2. Standardization changes the location and scale of a
+   distribution but preserves its underlying shape,
+   including skewness and relative tail behaviour.
+
+3. Equal means and standard deviations do not guarantee
+   equivalent empirical percentile distributions.
+
+4. Equal standardized scores across batting and bowling
+   indicate equal standardized relative standing, not
+   necessarily equal contributions to match outcomes.
+
+5. All-time and recent scores use different reference
+   populations and should not be interpreted as directly
+   comparable measures of absolute performance.
+
+6. A weighted combination of standardized batting and
+   bowling scores does not necessarily have a mean of
+   zero or a standard deviation of one.
+
+7. Additional analysis is required to assess the means,
+   variances and covariance of disciplinary scores within
+   the all-rounder population.
+
+8. The Normal CDF transformation has not yet been applied.
+   Its output will represent a normal-reference score
+   rather than a guaranteed empirical percentile.
+
+
+VALIDATION STATUS
+
+All-time batting standardization: PASSED
+All-time bowling standardization: PASSED
+Recent batting standardization: PASSED
+Recent bowling standardization: PASSED
+
+All four populations satisfy the expected numerical
+properties of Z-score standardization.
+
+These checks validate the standardization implementation,
+not the overall predictive accuracy or cricketing validity
+of the Impact Score model.
+
+
+NEXT STEP
+
+Combine standardized batting and bowling scores into
+player-level DataFrames using an outer join.
+
+Preserve missing disciplinary scores as NaN.
+
+Investigate player role classification independently
+of statistical scoring eligibility.
+
+Analyze cross-discipline score distributions and determine
+an appropriate overall Impact Score combination method
+before applying the final Normal CDF transformation.

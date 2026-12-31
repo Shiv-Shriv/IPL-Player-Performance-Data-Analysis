@@ -1,0 +1,137 @@
+ROLE CLASSIFICATION SENSITIVITY ANALYSIS
+
+Objective:
+Evaluate the sensitivity of workload-based role classification
+to changes in batting workload, bowling workload, appearance
+frequency and minimum observed match counts.
+
+Baseline:
+Minimum BF/match = 5
+Minimum BB/match = 5
+Minimum batting appearance = 50%
+Minimum bowling appearance = 50%
+
+
+ALL-TIME (2008–2025)
+
+      experiment  batters  bowlers  all_rounders  unclassified  roles_changed
+        Baseline      291      347           109            21              0
+          BF = 4      301      330           126            11             27
+          BF = 6      283      358            98            29             19
+          BB = 4      286      347           114            21              5
+          BB = 6      293      347           107            21              2
+Appearance = 40%      288      346           114            20              6
+Appearance = 60%      299      352            93            24             18
+
+
+RECENT (2023–2025)
+
+      experiment  batters  bowlers  all_rounders  unclassified  roles_changed
+        Baseline      124      146            30            15              0
+          BF = 4      132      139            37             7             15
+          BF = 6      120      148            28            19              6
+          BB = 4      123      146            31            15              1
+          BB = 6      125      146            29            15              1
+Appearance = 40%      122      146            32            15              2
+Appearance = 60%      125      149            24            17              7
+
+
+PERCENTAGE OF PLAYERS CHANGING ROLES
+
+Experiment          All-time       Recent
+BF = 4                 3.52%        4.76%
+BF = 6                 2.47%        1.90%
+BB = 4                 0.65%        0.32%
+BB = 6                 0.26%        0.32%
+Appearance = 40%       0.78%        0.63%
+Appearance = 60%       2.34%        2.22%
+
+
+MINIMUM MATCH SAMPLE-SIZE ANALYSIS
+
+ALL-TIME
+
+Total all-rounders: 109
+Minimum matches: 5  | Remaining: 85 | Excluded: 24
+Minimum matches: 10 | Remaining: 73 | Excluded: 36
+Minimum matches: 15 | Remaining: 63 | Excluded: 46
+Minimum matches: 20 | Remaining: 56 | Excluded: 53
+
+
+RECENT
+
+Total all-rounders: 30
+Minimum matches: 5  | Remaining: 21 | Excluded: 9
+Minimum matches: 10 | Remaining: 17 | Excluded: 13
+Minimum matches: 15 | Remaining: 16 | Excluded: 14
+Minimum matches: 20 | Remaining: 15 | Excluded: 15
+
+
+ALL-ROUNDER RETENTION PERCENTAGES
+
+Minimum matches     All-time       Recent
+None                  100.00%      100.00%
+5                      77.98%       70.00%
+10                     66.97%       56.67%
+15                     57.80%       53.33%
+20                     51.38%       50.00%
+
+
+OBSERVATIONS
+
+1. Batting workload is the most sensitive parameter among
+   the tested classification parameters.
+
+2. Reducing the batting workload threshold from 5 to 4
+   increases the all-rounder population from 109 to 126
+   all-time and from 30 to 37 recently.
+
+3. Changing the bowling workload threshold between 4 and 6
+   affects fewer than 1% of players in either population.
+
+4. Increasing appearance thresholds from 50% to 60%
+   reduces the all-rounder population by a net count of
+   16 all-time and 6 recently.
+
+5. All tested threshold changes affect fewer than 5%
+   of the respective total player populations.
+
+6. A minimum of 10 observed matches would exclude
+   36 all-time and 13 recent all-rounders.
+
+7. Limited sample size does not necessarily imply an
+   incorrect role, but reduces confidence in the inferred role.
+
+
+RECOMMENDED PARAMETERS
+
+Minimum BF/match: 5
+Minimum BB/match: 5
+Minimum batting appearance: 50%
+Minimum bowling appearance: 50%
+
+Retain role classifications independently of minimum
+match counts.
+
+Consider flagging classifications based on fewer than
+10 observed matches as provisional rather than excluding
+these players entirely.
+
+
+LIMITATIONS
+
+The thresholds were selected heuristically using an
+exploratory reference sample.
+
+Sensitivity analysis demonstrates local stability but
+does not establish classification accuracy or optimality.
+
+The appearance-frequency experiments vary batting and
+bowling appearance thresholds simultaneously.
+
+The sample-size analysis measures retention of existing
+all-rounder classifications, rather than reclassifying
+the entire player population.
+
+The proposed 10-match confidence threshold has not been
+statistically calibrated.
