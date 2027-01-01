@@ -1,0 +1,276 @@
+WORKLOAD-BASED PLAYER ROLE CLASSIFICATION
+
+Experimental baseline parameters:
+
+Minimum balls faced per match: 5
+Minimum balls bowled per match: 5
+Minimum batting appearance percentage: 50
+Minimum bowling appearance percentage: 50
+
+Classification rules:
+
+Batter:
+Satisfies meaningful batting criteria only.
+
+Bowler:
+Satisfies meaningful bowling criteria only.
+
+All-Rounder:
+Satisfies meaningful batting and bowling criteria.
+
+Unclassified:
+Satisfies neither set of criteria.
+
+
+ALL-TIME (2008–2025)
+
+Role Distribution:
+Bowler          347
+Batter          291
+All-Rounder     109
+Unclassified     21
+
+Total players: 768
+
+Selected Players:
+                   bf_per_match  bb_per_match         role
+V Kohli               25.088462      0.965385       Batter
+RG Sharma             19.988764      1.269663       Batter
+AB de Villiers        20.064706      0.000000       Batter
+MS Dhoni              16.351240      0.000000       Batter
+SK Raina              20.230000      4.540000       Batter
+A Mishra               2.586420     20.808642       Bowler
+JJ Bumrah              0.544828     23.165517       Bowler
+YS Chahal              0.500000     22.040698       Bowler
+R Ashwin               3.248848     21.705069       Bowler
+B Kumar                1.847368     22.221053       Bowler
+AD Russell            11.380597     13.477612  All-Rounder
+SP Narine              5.686170     23.143617  All-Rounder
+RA Jadeja             10.129555     16.421053  All-Rounder
+HH Pandya             12.590604     10.926174  All-Rounder
+GJ Maxwell            12.985714      7.300000  All-Rounder
+SR Watson             19.400000     13.993103  All-Rounder
+KA Pollard            12.867403      8.220994  All-Rounder
+AR Patel               8.773006     20.374233  All-Rounder
+Shakib Al Hasan        9.000000     20.901408  All-Rounder
+SM Curran             11.421875     19.578125  All-Rounder
+MP Stoinis            12.962963      8.222222  All-Rounder
+AK Markram            19.035714      3.339286       Batter
+DJ Hooda              10.962617      3.542056       Batter
+VR Iyer               19.089286      1.446429       Batter
+Washington Sundar      6.230769     17.215385  All-Rounder
+R Tewatia              8.912088      9.263736  All-Rounder
+KH Pandya              9.338028     16.887324  All-Rounder
+
+All-Rounders:
+                   total_matches  bf_per_match  bb_per_match
+A Ashish Reddy                28          6.89          9.36
+A Dananjaya                    1          5.00         24.00
+A Flintoff                     3         17.67         22.00
+A Symonds                     36         20.83         14.64
+AA Noffke                      1         10.00         24.00
+AB McDonald                   10         10.00         18.60
+AC Voges                       8         17.88          6.75
+AD Mascarenhas                13          6.00         23.69
+AD Mathews                    46         12.50         17.20
+AD Russell                   134         11.38         13.48
+AJ Hosein                      1         10.00         24.00
+AP Dole                        3          7.33         22.00
+AR Patel                     163          8.77         20.37
+AU Rashid                      3          5.33         20.00
+Azhar Mahmood                 23         13.17         23.35
+BA Stokes                     45         15.51         15.31
+BCJ Cutting                   21          6.71         13.38
+BMAJ Mendis                    3          9.00         10.00
+C Bosch                        3         10.67         14.00
+C Green                       29         15.86         15.14
+C de Grandhomme               25          9.00          8.64
+CJ Anderson                   30         14.10          9.90
+CJ McKay                       2          7.50         21.00
+CR Brathwaite                 16          6.94         15.88
+D Wiese                       18          5.61         16.44
+D du Preez                     2          6.50         21.00
+DAJ Bracewell                  1          9.00         24.00
+DJ Bravo                     160          7.52         19.50
+DJ Thornely                    5         10.60          8.40
+DJG Sammy                     22         10.95         10.73
+DR Smith                      91         19.38          5.92
+DT Christian                  49          8.12         18.02
+GJ Maxwell                   140         12.99          7.30
+GR Napier                      1         16.00         24.00
+HH Pandya                    149         12.59         10.93
+IK Pathan                    102          9.31         20.03
+J Botha                       34         10.56         20.41
+JA Morkel                     90          7.63         19.14
+JA Richardson                  4          6.50         22.50
+JD Ryder                      29         15.79          8.14
+JDP Oram                      15          7.20         15.80
+JDS Neesham                   14          6.64         15.43
+JE Root                        2          7.50          6.00
+JEC Franklin                  19         15.84          7.95
+JH Kallis                     98         22.67         17.78
+JJ van der Wath                3          5.33         24.00
+JP Duminy                     81         20.20          8.37
+JP Faulkner                   60          6.50         20.63
+JR Hopes                      20         15.30         18.00
+KA Pollard                   181         12.87          8.22
+KH Pandya                    142          9.34         16.89
+LJ Wright                      7          8.57         10.14
+LR Shukla                     43          8.14          7.30
+LS Livingstone                48         13.79          6.50
+Lalit Yadav                   25         11.60         11.52
+MA Khote                       3          7.33         10.00
+MC Henriques                  62         12.71         15.32
+MF Maharoof                   20          6.15         21.00
+MG Bracewell                   5          9.40         13.20
+MJ Clarke                      6         15.67         11.00
+MM Ali                        69         12.10         12.38
+MN Samuels                    15         11.47         14.27
+MP Stoinis                   108         12.96          8.22
+MR Marsh                      55         16.44         10.18
+Mohammad Hafeez                8         10.38          7.50
+Mohammad Nabi                 24          6.33         17.38
+NL McCullum                    2         11.00         15.00
+NLTC Perera                   37          8.35         18.86
+OF Smith                       6          7.33         15.00
+P Negi                        46          6.28         15.57
+P Ray Barman                   1         24.00         24.00
+PD Collingwood                 7         22.29         12.71
+PHKD Mendis                    5         13.80          8.40
+PJ Cummins                    72          5.58         22.46
+PWA Mulder                     1         11.00          6.00
+R Dhawan                      37          5.05         17.89
+R McLaren                     18          9.50         19.67
+R Shepherd                    17          5.12         12.35
+R Tewatia                     91          8.91          9.26
+RA Jadeja                    247         10.13         16.42
+RE van der Merwe              21          6.71         21.10
+RJ Peterson                    5          6.00          9.60
+RS Bopara                     24         18.88          8.58
+S Sriram                       2         18.00          9.00
+SA Abbott                      3          6.00         18.00
+SB Bangar                     10          5.80         15.00
+SB Styris                     12         11.08         18.00
+SM Curran                     64         11.42         19.58
+SM Pollock                    13          8.54         21.23
+SP Narine                    188          5.69         23.14
+SR Watson                    145         19.40         13.99
+ST Jayasuriya                 30         17.73          9.80
+STR Binny                     86          7.94          6.91
+Shahbaz Ahmed                 53          8.45         11.09
+Shakib Al Hasan               71          9.00         20.90
+Shoaib Malik                   6          7.83          8.50
+Sikandar Raza                  9         15.11          9.33
+Sumit Kumar                    3          8.00          6.67
+T Henderson                    2          8.00         18.00
+TK Curran                     13          8.23         18.31
+TM Dilshan                    50         20.14          5.42
+V Nigam                       14          5.64         16.71
+Vivrant Sharma                 2         23.50          9.00
+WA Mota                       10          7.50          7.20
+WG Jacks                      20         15.15          6.90
+WPUJC Vaas                    13          5.62         21.69
+Washington Sundar             65          6.23         17.22
+YK Pathan                    162         13.86          7.08
+Yuvraj Singh                 129         16.45          6.74
+
+
+RECENT (2023–2025)
+
+Role Distribution:
+Bowler          146
+Batter          124
+All-Rounder      30
+Unclassified     15
+
+Total players: 315
+
+Selected Players:
+                   bf_per_match  bb_per_match         role
+V Kohli               31.590909      0.000000       Batter
+RG Sharma             17.955556      0.000000       Batter
+AB de Villiers              NaN           NaN          NaN
+MS Dhoni               7.638889      0.000000       Batter
+SK Raina                    NaN           NaN          NaN
+A Mishra               3.750000     15.750000       Bowler
+JJ Bumrah              0.520000     23.800000       Bowler
+YS Chahal              0.000000     22.261905       Bowler
+R Ashwin               4.305556     22.500000       Bowler
+B Kumar                2.295455     21.818182       Bowler
+AD Russell             9.692308      9.641026  All-Rounder
+SP Narine             10.975000     22.200000  All-Rounder
+RA Jadeja             12.318182     19.340909  All-Rounder
+HH Pandya             12.295455     13.090909  All-Rounder
+GJ Maxwell            10.000000      7.612903  All-Rounder
+SR Watson                   NaN           NaN          NaN
+KA Pollard                  NaN           NaN          NaN
+AR Patel              13.390244     18.585366  All-Rounder
+Shakib Al Hasan             NaN           NaN          NaN
+SM Curran             15.812500     18.906250  All-Rounder
+MP Stoinis            15.146341      5.707317  All-Rounder
+AK Markram            18.189189      3.432432       Batter
+DJ Hooda               8.740741      1.111111       Batter
+VR Iyer               18.000000      0.176471       Batter
+Washington Sundar      9.400000     13.400000  All-Rounder
+R Tewatia              7.903226      0.419355       Batter
+KH Pandya              8.090909     16.500000  All-Rounder
+
+All-Rounders:
+                   total_matches  bf_per_match  bb_per_match
+AD Russell                    39          9.69          9.64
+AJ Hosein                      1         10.00         24.00
+AR Patel                      41         13.39         18.59
+AU Rashid                      2          8.00         21.00
+C Bosch                        3         10.67         14.00
+C Green                       29         15.86         15.14
+DJ Willey                      4          8.00         22.50
+GJ Maxwell                    31         10.00          7.61
+HH Pandya                     44         12.30         13.09
+JE Root                        2          7.50          6.00
+KH Pandya                     44          8.09         16.50
+LS Livingstone                25         13.32          6.72
+Lalit Yadav                    8          8.88         12.00
+MG Bracewell                   5          9.40         13.20
+MM Ali                        25          8.12         12.00
+MP Stoinis                    41         15.15          5.71
+P Dubey                        2         10.00         15.00
+PHKD Mendis                    5         13.80          8.40
+PJ Cummins                    30          5.10         22.13
+PWA Mulder                     1         11.00          6.00
+RA Jadeja                     44         12.32         19.34
+SM Curran                     32         15.81         18.91
+SP Narine                     40         10.98         22.20
+Shahbaz Ahmed                 27          7.89          9.56
+Sikandar Raza                  9         15.11          9.33
+Sumit Kumar                    3          8.00          6.67
+V Nigam                       14          5.64         16.71
+Vivrant Sharma                 2         23.50          9.00
+WG Jacks                      20         15.15          6.90
+Washington Sundar             15          9.40         13.40
+
+
+OBSERVATIONS
+
+1. The workload-based classification resolves the original
+   misclassification of selected specialist players.
+
+2. Conventional all-rounders in the reference sample retain
+   their all-rounder classification.
+
+3. Rahul Tewatia is classified as an all-rounder historically
+   but as a batter in the recent period.
+
+4. Some players qualify as all-rounders after only one or two
+   observed matches, indicating limited classification confidence.
+
+5. Pat Cummins is classified as an all-rounder in both periods
+   but remains close to the minimum batting workload threshold.
+
+6. The classification represents observed IPL utilization,
+   not necessarily the player's official designated role.
+
+7. Role classification remains independent of statistical
+   scoring eligibility.
+
+The baseline thresholds are heuristic and require sensitivity
+analysis before production adoption.

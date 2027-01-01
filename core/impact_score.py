@@ -4,6 +4,8 @@ import matplotlib.pyplot as plt
 from scipy import stats
 from processing.data_loader import load_data
 
+from processing.categorization import build_player_categories
+
 matches, deliveries = load_data()
 
 max_year = deliveries["date"].dt.year.max()
@@ -179,8 +181,7 @@ def calculate_bowling_benchmarks(data):
 
 def shrink_rate(numerator, denominator, benchmark, k, multiplier=1):
     return (
-        (numerator * multiplier + k * benchmark)
-        / (denominator + k)
+        (numerator * multiplier + k * benchmark)/(denominator + k)
     )
 
 
@@ -188,53 +189,31 @@ def shrink_batting_stats(data, benchmarks, k_balls=100, k_innings=3):
     adjusted_data = data.copy()
 
     adjusted_data["adj_strike_rate"] = shrink_rate(
-        data["runs"],
-        data["balls_faced"],
-        benchmarks["strike_rate"],
-        k=k_balls,
-        multiplier=100
+        data["runs"], data["balls_faced"], benchmarks["strike_rate"], k=k_balls, multiplier=100
     )
 
     adjusted_data["adj_runs_per_ball"] = shrink_rate(
-    data["runs"],
-    data["balls_faced"],
-    benchmarks["runs_per_ball"],
-    k=k_balls
+        data["runs"], data["balls_faced"], benchmarks["runs_per_ball"], k=k_balls
     )
 
     adjusted_data["adj_dismissal_rate"] = shrink_rate(
-        data["dismissals"],
-        data["balls_faced"],
-        benchmarks["dismissal_rate"],
-        k=k_balls
+        data["dismissals"], data["balls_faced"], benchmarks["dismissal_rate"], k=k_balls
     )
 
     adjusted_data["adj_average"] = (
-        adjusted_data["adj_runs_per_ball"]
-        / adjusted_data["adj_dismissal_rate"].replace(0, np.nan)
+        adjusted_data["adj_runs_per_ball"]/adjusted_data["adj_dismissal_rate"].replace(0, np.nan)
     )
 
     adjusted_data["adj_boundary_percent"] = shrink_rate(
-    data["boundaries"],
-    data["balls_faced"],
-    benchmarks["boundary_percent"],
-    k=k_balls,
-    multiplier=100
+        data["boundaries"], data["balls_faced"], benchmarks["boundary_percent"], k=k_balls, multiplier=100
     )
 
     adjusted_data["adj_dot_ball_percent"] = shrink_rate(
-        data["dot_balls"],
-        data["balls_faced"],
-        benchmarks["dot_ball_percent"],
-        k=k_balls,
-        multiplier=100
+        data["dot_balls"], data["balls_faced"], benchmarks["dot_ball_percent"], k=k_balls, multiplier=100
     )
 
     adjusted_data["adj_runs_per_innings"] = shrink_rate(
-        data["runs"],
-        data["innings_played"],
-        benchmarks["runs_per_innings"],
-        k=k_innings
+        data["runs"], data["innings_played"], benchmarks["runs_per_innings"], k=k_innings
     )
 
     return adjusted_data
@@ -243,11 +222,21 @@ def shrink_batting_stats(data, benchmarks, k_balls=100, k_innings=3):
 def shrink_bowling_stats(data, benchmarks, k_balls=100, k_matches=3):
     adjusted_data = data.copy()
 
-    adjusted_data["adj_economy"] = shrink_rate(data["runs_conceded"], data["balls_bowled"], benchmarks["economy"], k_balls, 6)
-    adjusted_data["adj_wicket_rate"] = shrink_rate(data["wickets"], data["balls_bowled"], benchmarks["wicket_rate"], k_balls)
-    adjusted_data["adj_wickets_per_match"] = shrink_rate(data["wickets"], data["matches_played"], benchmarks["wickets_per_match"], k_matches)
-    adjusted_data["adj_dot_ball_percent"] = shrink_rate(data["dot_balls"], data["balls_bowled"], benchmarks["dot_ball_percent"], k_balls, 100)
-    adjusted_data["adj_boundary_conceded_percent"] = shrink_rate(data["boundaries_conceded"], data["balls_bowled"], benchmarks["boundary_conceded_percent"], k_balls, 100)
+    adjusted_data["adj_economy"] = shrink_rate(
+        data["runs_conceded"], data["balls_bowled"], benchmarks["economy"], k_balls, 6
+    )
+    adjusted_data["adj_wicket_rate"] = shrink_rate(
+        data["wickets"], data["balls_bowled"], benchmarks["wicket_rate"], k_balls
+    )
+    adjusted_data["adj_wickets_per_match"] = shrink_rate(
+        data["wickets"], data["matches_played"], benchmarks["wickets_per_match"], k_matches
+    )
+    adjusted_data["adj_dot_ball_percent"] = shrink_rate(
+        data["dot_balls"], data["balls_bowled"], benchmarks["dot_ball_percent"], k_balls, 100
+    )
+    adjusted_data["adj_boundary_conceded_percent"] = shrink_rate(
+        data["boundaries_conceded"], data["balls_bowled"], benchmarks["boundary_conceded_percent"], k_balls, 100
+    )
 
     adjusted_data["adj_bowling_strike_rate"] = (1 / adjusted_data["adj_wicket_rate"].replace(0, np.nan))
     return adjusted_data
@@ -338,6 +327,268 @@ def combine_player_scores(batting_data, bowling_data):
 
     return combined_data
 
+
+def merge_categories_and_scores(category_data, score_data):
+
+    combined_data = category_data.join(
+        score_data,
+        how="left"
+    )
+
+    combined_data["batting_eligible"] = (
+        combined_data["batting_z_score"].notna()
+    )
+
+    combined_data["bowling_eligible"] = (
+        combined_data["bowling_z_score"].notna()
+    )
+
+    return combined_data
+
+
+
+def calculate_allrounder_correlation(data):
+
+    allrounders = data[
+        data["role"].isin([
+            "Batting All-Rounder",
+            "Bowling All-Rounder",
+            "All-Rounder"
+        ]) &
+        data["batting_eligible"] &
+        data["bowling_eligible"]
+    ]
+
+    correlation = allrounders["batting_z_score"].corr(
+        allrounders["bowling_z_score"]
+    )
+
+    return correlation
+
+
+
+
+def calculate_combined_impact(data, rho):
+
+    impact_data = data.copy()
+
+    impact_data["impact_z_score"] = np.nan
+    impact_data["score_status"] = "Insufficient Data"
+
+    if pd.isna(rho):
+        rho = 0.0
+
+    denominator = np.sqrt(0.52 + 0.48 * rho)
+
+    batters = impact_data["role"] == "Batter"
+    bowlers = impact_data["role"] == "Bowler"
+
+    batting_ar = impact_data["role"] == "Batting All-Rounder"
+    bowling_ar = impact_data["role"] == "Bowling All-Rounder"
+
+    allrounders = batting_ar | bowling_ar
+
+    bat_eligible = impact_data["batting_eligible"]
+    bowl_eligible = impact_data["bowling_eligible"]
+
+    both_eligible = bat_eligible & bowl_eligible
+
+    impact_data.loc[
+        batters & bat_eligible, "impact_z_score"
+    ] = impact_data["batting_z_score"]
+
+    impact_data.loc[
+        bowlers & bowl_eligible, "impact_z_score"
+    ] = impact_data["bowling_z_score"]
+
+    impact_data.loc[
+        (batters & bat_eligible) |
+        (bowlers & bowl_eligible),
+        "score_status"
+    ] = "Full"
+
+    impact_data.loc[
+        batting_ar & both_eligible, "impact_z_score"
+    ] = (
+        0.6 * impact_data["batting_z_score"] +
+        0.4 * impact_data["bowling_z_score"]
+    ) / denominator
+
+    impact_data.loc[
+        bowling_ar & both_eligible, "impact_z_score"
+    ] = (
+        0.4 * impact_data["batting_z_score"] +
+        0.6 * impact_data["bowling_z_score"]
+    ) / denominator
+
+    impact_data.loc[
+        allrounders & both_eligible, "score_status"
+    ] = "Full"
+
+
+    batting_only = allrounders & bat_eligible & ~bowl_eligible
+
+    bowling_only = allrounders & bowl_eligible & ~bat_eligible
+
+    impact_data.loc[
+        batting_only, "impact_z_score"
+    ] = impact_data["batting_z_score"]
+
+    impact_data.loc[
+        bowling_only, "impact_z_score"
+    ] = impact_data["bowling_z_score"]
+
+    impact_data.loc[
+        batting_only | bowling_only, "score_status"
+    ] = "Partial"
+
+    return impact_data
+
+
+
+
+
+def transform_impact_score(data):
+
+    impact_data = data.copy()
+
+    impact_data["impact_score"] = (
+        100 * stats.norm.cdf(
+            impact_data["impact_z_score"]
+        )
+    )
+
+    impact_data["batting_impact_score"] = (
+        100 * stats.norm.cdf(
+            impact_data["batting_z_score"]
+        )
+    )
+
+    impact_data["bowling_impact_score"] = (
+        100 * stats.norm.cdf(
+            impact_data["bowling_z_score"]
+        )
+    )
+
+    return impact_data
+
+
+def get_player_category(player_name, period="alltime"):
+
+    if period == "alltime":
+        data = alltime_categories
+
+    elif period == "recent":
+        data = recent_categories
+
+    else:
+        raise ValueError("Invalid evaluation period")
+
+    if player_name not in data.index:
+        return None
+
+    return data.loc[player_name, "role"]
+
+
+
+def get_player_impact(player_name):
+
+    result = {}
+
+    for period, data in [
+        ("alltime", alltime_impact),
+        ("recent", recent_impact)
+    ]:
+
+        if player_name not in data.index:
+            result[period] = None
+
+        else:
+            result[period] = data.loc[player_name].to_dict()
+
+    return result
+
+
+def get_impact_leaderboard(
+    period="alltime",
+    role=None,
+    limit=None
+):
+
+    if period == "alltime":
+        data = alltime_impact
+
+    elif period == "recent":
+        data = recent_impact
+
+    else:
+        raise ValueError("Invalid evaluation period")
+
+    leaderboard = data[
+        data["score_status"] == "Full"
+    ].copy()
+
+    if role is not None:
+        leaderboard = leaderboard[
+            leaderboard["role"] == role
+        ]
+
+    leaderboard = leaderboard.sort_values(
+        "impact_score",
+        ascending=False
+    )
+
+    leaderboard["rank"] = range(
+        1, len(leaderboard) + 1
+    )
+
+    if limit is not None:
+        leaderboard = leaderboard.head(limit)
+
+    return leaderboard
+
+
+
+def get_disciplinary_leaderboard(
+    discipline="batting",
+    period="alltime",
+    limit=None
+):
+
+    if period == "alltime":
+        data = alltime_impact
+
+    elif period == "recent":
+        data = recent_impact
+
+    else:
+        raise ValueError("Invalid evaluation period")
+
+    if discipline not in ["batting", "bowling"]:
+        raise ValueError("Invalid discipline")
+
+    score_column = f"{discipline}_impact_score"
+
+    leaderboard = data[
+        data[score_column].notna()
+    ].copy()
+
+    leaderboard = leaderboard.sort_values(
+        score_column,
+        ascending=False
+    )
+
+    leaderboard["rank"] = range(
+        1, len(leaderboard) + 1
+    )
+
+    if limit is not None:
+        leaderboard = leaderboard.head(limit)
+
+    return leaderboard
+
+
+
 at_bat_thres = 250
 at_bowl_thres = 100
 
@@ -401,11 +652,90 @@ alltime_player_scores = combine_player_scores(scored_alltime_batting,scored_allt
 
 recent_player_scores = combine_player_scores(scored_recent_batting,scored_recent_bowling)
 
-def verify_standardization(series):
-    print("Count:", series.count())
-    print("Mean:", series.mean())
-    print("Standard deviation:", series.std(ddof=0))
-    print("Minimum:", series.min())
-    print("Maximum:", series.max())
-    print("NaN values:", series.isna().sum())
 
+
+alltime_categories = build_player_categories(
+    deliveries,
+    alltime_batting,
+    alltime_bowling
+)
+
+recent_categories = build_player_categories(
+    recent_deliveries,
+    recent_batting,
+    recent_bowling
+)
+
+
+
+alltime_combined = merge_categories_and_scores(
+    alltime_categories,
+    alltime_player_scores
+)
+
+recent_combined = merge_categories_and_scores(
+    recent_categories,
+    recent_player_scores
+)
+
+alltime_rho = calculate_allrounder_correlation(
+    alltime_combined
+)
+
+recent_rho = calculate_allrounder_correlation(
+    recent_combined
+)
+
+
+
+
+alltime_impact = calculate_combined_impact(
+    alltime_combined, alltime_rho
+)
+
+recent_impact = calculate_combined_impact(
+    recent_combined, recent_rho
+)
+
+alltime_impact = transform_impact_score(alltime_impact)
+
+recent_impact = transform_impact_score(recent_impact)
+
+
+
+
+if __name__ == "__main__":
+
+    print("\nALL-TIME BATTING LEADERBOARD")
+
+    print(
+        get_disciplinary_leaderboard(
+            "batting", "alltime", limit=10
+        )[["rank", "role", "batting_impact_score"]]
+    )
+
+    print("\nALL-TIME BOWLING LEADERBOARD")
+
+    print(
+        get_disciplinary_leaderboard(
+            "bowling", "alltime", limit=10
+        )[["rank", "role", "bowling_impact_score"]]
+    )
+
+    print("\nLEADERBOARD POPULATIONS")
+
+    for period in ["alltime", "recent"]:
+
+        print(period)
+
+        print("Overall:", len(
+            get_impact_leaderboard(period)
+        ))
+
+        print("Batting:", len(
+            get_disciplinary_leaderboard("batting", period)
+        ))
+
+        print("Bowling:", len(
+            get_disciplinary_leaderboard("bowling", period)
+        ))

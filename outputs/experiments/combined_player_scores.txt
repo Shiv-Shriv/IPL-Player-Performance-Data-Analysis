@@ -1,0 +1,62 @@
+ALL-TIME PLAYER SCORES (2008–2025)
+
+                batting_score  batting_z_score  bowling_score  bowling_z_score
+A Ashish Reddy            NaN              NaN      51.544770         0.218835
+A Badoni            44.996244         0.050339            NaN              NaN
+A Chandila                NaN              NaN      56.734378         0.604611
+A Choudhary               NaN              NaN      40.668293        -0.589682
+A Kamboj                  NaN              NaN      43.666513        -0.366805
+A Kumble                  NaN              NaN      67.493123         1.404376
+A Mishra             8.176170        -2.258518      75.288283         1.983839
+A Mithun                  NaN              NaN      23.941682        -1.833075
+A Nehra                   NaN              NaN      72.001096         1.739482
+A Nortje                  NaN              NaN      59.011412         0.773877
+A Raghuvanshi       41.941701        -0.141201            NaN              NaN
+A Singh                   NaN              NaN      61.262216         0.941194
+A Symonds           47.418116         0.202205      48.826356         0.016758
+A Zampa                   NaN              NaN      60.231028         0.864539
+AA Chavan                 NaN              NaN      39.880413        -0.648250
+
+Total players: 462
+
+Missing values:
+batting_score      264
+batting_z_score    264
+bowling_score      116
+bowling_z_score    116
+
+Batting-only eligible: 116
+Bowling-only eligible: 264
+Dual-eligible: 82
+
+
+RECENT PLAYER SCORES (2023–2025)
+
+               batting_score  batting_z_score  bowling_score  bowling_z_score
+A Badoni           51.353555         0.125906            NaN              NaN
+A Kamboj                 NaN              NaN      48.199208         0.153670
+A Manohar          20.462186        -1.820045            NaN              NaN
+A Mhatre           55.004666         0.355902            NaN              NaN
+A Mishra                 NaN              NaN      49.895453         0.263297
+A Nortje                 NaN              NaN      40.639302        -0.334920
+A Raghuvanshi      47.884489        -0.092622            NaN              NaN
+A Zampa                  NaN              NaN      45.291269        -0.034267
+AD Russell         50.828791         0.092849      63.606319         1.149418
+AK Markram         50.036233         0.042923      34.052125        -0.760643
+AM Rahane          55.905377         0.412640            NaN              NaN
+AR Patel           50.325361         0.061137      55.695780         0.638167
+AS Joseph                NaN              NaN      36.582856        -0.597084
+AS Roy                   NaN              NaN      36.372123        -0.610704
+AT Rayudu          28.112471        -1.338128            NaN              NaN
+
+Total players: 220
+
+Missing values:
+batting_score      110
+batting_z_score    110
+bowling_score       81
+bowling_z_score     81
+
+Batting-only eligible: 81
+Bowling-only eligible: 110
+Dual-eligible: 29

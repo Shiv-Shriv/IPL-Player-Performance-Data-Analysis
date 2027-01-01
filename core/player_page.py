@@ -1,6 +1,9 @@
 import pandas as pd
 from processing.data_loader import load_data
-from processing.categorization import get_player_category
+from core.impact_score import (
+    get_player_category,
+    get_player_impact
+)
 
 matches, deliveries = load_data()
 
@@ -14,7 +17,13 @@ def get_player_stats(player_name):
     recent_batter_data = batter_data[batter_data["date"].dt.year.isin(recent_years)]
     recent_bowler_data = bowler_data[bowler_data["date"].dt.year.isin(recent_years)]
 
-    player_category = get_player_category(player_name)
+    player_category = get_player_category(
+    player_name, "alltime"
+    )
+
+    recent_category = get_player_category(
+        player_name, "recent"
+    )
 
     def batting_stats(data):
         balls_faced = data[data["isWide"].isna()]
@@ -67,11 +76,13 @@ def get_player_stats(player_name):
 
 
     potm_count = matches[matches["player_of_match"] == player_name].shape[0]
-   
+    player_impact = get_player_impact(player_name)
+    
     return {
         "player_name": player_name,
         "potm": potm_count,
         "category" : player_category,
+        "recent_category" : recent_category,
         "batting": {
             "alltime": batting_stats(batter_data),
             "recent": batting_stats(recent_batter_data)
@@ -79,5 +90,28 @@ def get_player_stats(player_name):
         "bowling": {
             "alltime": bowling_stats(bowler_data),
             "recent": bowling_stats(recent_bowler_data)
-        }
+        },
+        "impact" : player_impact
     }
+
+
+if __name__ == "__main__":
+
+    player = get_player_stats("R Tewatia")
+
+    print("Player:", player["player_name"])
+    print("All-time role:", player["category"])
+    print("Recent role:", player["recent_category"])
+
+    print("All-time impact:",
+          player["impact"]["alltime"]["impact_score"])
+
+    print("Recent impact:",
+          player["impact"]["recent"]["impact_score"])
+
+    player = get_player_stats("SL Malinga")
+
+    print("\nPlayer:", player["player_name"])
+    print("All-time role:", player["category"])
+    print("Recent role:", player["recent_category"])
+    print("Recent impact data:", player["impact"]["recent"])

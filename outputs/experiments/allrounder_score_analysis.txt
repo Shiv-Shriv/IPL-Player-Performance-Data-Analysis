@@ -1,0 +1,211 @@
+ALL-ROUNDER SCORE DISTRIBUTION ANALYSIS
+
+Objective:
+Investigate the statistical properties and relationship
+between batting and bowling standardized scores among
+dual-eligible workload-classified all-rounders.
+
+METHODOLOGY
+
+Select players satisfying the following conditions:
+
+1. Classified as an all-rounder using workload criteria.
+2. Eligible for a batting score.
+3. Eligible for a bowling score.
+
+Analyze both evaluation periods independently.
+
+All-time population: 49 players
+Recent population: 17 players
+
+Statistical measures:
+- Descriptive statistics
+- Population standard deviation
+- Pearson correlation
+- Spearman correlation
+- Individual disciplinary Z-scores
+
+EXPERIMENTAL RESULTS
+
+ ALL-TIME ALL-ROUNDERS
+Eligible all-rounders: 49
+
+Descriptive Statistics:
+       batting_z_score  bowling_z_score
+count        49.000000        49.000000
+mean         -0.157077         0.184692
+std           0.790798         0.808316
+min          -1.664583        -1.620693
+25%          -0.707627        -0.297352
+50%          -0.115190         0.205801
+75%           0.529210         0.790292
+max           1.548663         2.109512
+
+Population Standard Deviation:
+batting_z_score    0.782687
+bowling_z_score    0.800025
+dtype: float64
+
+Pearson Correlation:
+                 batting_z_score  bowling_z_score
+batting_z_score         1.000000         0.303665
+bowling_z_score         0.303665         1.000000
+
+Spearman Correlation:
+                 batting_z_score  bowling_z_score
+batting_z_score         1.000000         0.294184
+bowling_z_score         0.294184         1.000000
+
+Individual Scores:
+                   batting_z_score  bowling_z_score
+A Symonds                    0.202            0.017
+AD Mathews                  -0.571           -0.347
+AD Russell                   1.549            1.259
+AR Patel                     0.129            1.220
+Azhar Mahmood               -0.990            0.790
+BA Stokes                   -0.154           -0.185
+C Green                      0.745           -0.789
+CJ Anderson                 -0.745           -1.589
+DJ Bravo                    -0.136            1.716
+DR Smith                     0.570           -0.216
+DT Christian                -1.440            0.326
+GJ Maxwell                   0.987            0.095
+HH Pandya                    0.958            0.386
+IK Pathan                   -0.530            0.925
+J Botha                     -1.286            0.433
+JA Morkel                   -0.030            1.077
+JD Ryder                    -0.627           -0.671
+JEC Franklin                -1.164           -0.432
+JH Kallis                   -0.032            0.533
+JP Duminy                    0.721            0.022
+JP Faulkner                 -0.732            0.548
+JR Hopes                    -0.541           -0.851
+KA Pollard                   1.087            0.299
+KH Pandya                    0.017            0.944
+LR Shukla                   -1.510           -0.248
+LS Livingstone               0.529           -0.853
+Lalit Yadav                 -1.665           -1.041
+MC Henriques                -0.189            0.346
+MM Ali                      -0.043            0.935
+MP Stoinis                   0.703           -0.308
+MR Marsh                     0.366            0.881
+NLTC Perera                 -0.863           -0.042
+P Negi                      -1.398            0.507
+PJ Cummins                  -0.325            0.734
+R Tewatia                   -0.108            0.077
+RA Jadeja                    0.624            1.336
+RS Bopara                   -0.685           -0.293
+SM Curran                   -0.078           -0.051
+SP Narine                    0.598            2.110
+SR Watson                    1.071            1.144
+ST Jayasuriya               -0.003           -0.297
+STR Binny                   -0.631           -0.090
+Shahbaz Ahmed               -1.052           -0.997
+Shakib Al Hasan             -0.708            0.947
+TM Dilshan                  -0.450           -1.621
+WG Jacks                    -0.115           -0.683
+Washington Sundar           -1.116            0.206
+YK Pathan                    1.020            0.440
+Yuvraj Singh                 0.342            0.400
+
+ RECENT ALL-ROUNDERS
+Eligible all-rounders: 17
+
+Descriptive Statistics:
+       batting_z_score  bowling_z_score
+count        17.000000        17.000000
+mean         -0.306173         0.135013
+std           0.675773         0.863954
+min          -1.295055        -1.246480
+25%          -1.076893        -0.604963
+50%          -0.152903         0.237091
+75%           0.092849         0.841207
+max           0.770148         1.368513
+
+Population Standard Deviation:
+batting_z_score    0.655596
+bowling_z_score    0.838158
+dtype: float64
+
+Pearson Correlation:
+                 batting_z_score  bowling_z_score
+batting_z_score         1.000000         0.291968
+bowling_z_score         0.291968         1.000000
+
+Spearman Correlation:
+                 batting_z_score  bowling_z_score
+batting_z_score         1.000000         0.272059
+bowling_z_score         0.272059         1.000000
+
+Individual Scores:
+                   batting_z_score  bowling_z_score
+AD Russell                   0.093            1.149
+AR Patel                     0.061            0.638
+C Green                      0.770           -0.107
+GJ Maxwell                  -0.205            0.419
+HH Pandya                    0.011            0.237
+KH Pandya                   -1.116            0.978
+LS Livingstone              -0.153           -0.619
+MM Ali                      -1.295            0.781
+MP Stoinis                   0.570           -0.605
+PJ Cummins                  -0.741            0.841
+RA Jadeja                    0.200            1.051
+SM Curran                   -0.363           -0.072
+SP Narine                    0.486            1.369
+Shahbaz Ahmed               -1.277           -1.171
+Sikandar Raza               -1.077           -1.246
+WG Jacks                    -0.059           -0.203
+Washington Sundar           -1.109           -1.144
+
+OBSERVATIONS
+
+1. All-rounders exhibit below-average mean batting
+   Z-scores in both evaluation periods.
+
+2. All-rounders exhibit above-average mean bowling
+   Z-scores in both evaluation periods.
+
+3. All four all-rounder disciplinary distributions
+   exhibit population standard deviations below one.
+
+4. Batting and bowling scores exhibit modest positive
+   correlations in both periods.
+
+5. Pearson correlation:
+   All-time: 0.303665
+   Recent:   0.291968
+
+6. Spearman correlation:
+   All-time: 0.294184
+   Recent:   0.272059
+
+7. A weighted average of disciplinary Z-scores does not
+   necessarily preserve zero mean and unit variance.
+
+8. Directly combining disciplinary scores through a
+   weighted average may compress all-rounder scores
+   towards the centre of the final scoring scale.
+
+9. A weighted average cannot exceed the maximum of its
+   constituent scores when non-negative weights sum to one.
+
+10. The choice of combination formula depends on whether
+    Impact Score represents weighted performance quality
+    or cumulative contribution across disciplines.
+
+
+LIMITATIONS
+
+The recent dual-eligible all-rounder population contains
+only 17 players.
+
+Role classifications are inferred from workload using
+heuristic thresholds.
+
+The results describe constructed disciplinary scores,
+not causal contributions to match outcomes.
+
+Correlation does not establish causation.
+
+The final combination formula and calibration method
+have not yet been selected.
